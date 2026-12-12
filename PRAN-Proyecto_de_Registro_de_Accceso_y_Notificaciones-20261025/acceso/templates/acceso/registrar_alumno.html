@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+
+{% block titulo %} Registrar alumno {% endblock %}
+
+{% block contenido %} 
+    <div class="card">
+        <div class="card-header">Registrar alumno</div>
+        <div class="card-body">
+            <h4 class="card-title">Datos del estudiante</h4>
+
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+            
+            <form enctype="multipart/form-data" method="POST">
+                {% include 'acceso/form.html' %}
+                <input name="" id="" class="btn btn-success" type="submit" value="Registrar"/>
+                <a name="" id="" class="btn btn-primary" href="{% url 'alumnos' %}" role="button">Cancelar</a>
+            </form>
+        </div>
+    </div>
+    
+{% endblock %}

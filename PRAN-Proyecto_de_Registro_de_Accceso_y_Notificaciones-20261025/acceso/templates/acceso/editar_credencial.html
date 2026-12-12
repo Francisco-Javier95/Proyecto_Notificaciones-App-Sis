@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{% block titulo %} Editar credencial {% endblock %}
+
+{% block contenido %}
+    <div class="card">
+        <div class="card-header">Editar credencial</div>
+        <div class="card-body">
+            <h4 class="card-title">Datos de la credencial</h4>
+
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+
+            <form method="POST">
+                {% csrf_token %}
+
+                <div class="mb-3">
+                    <label class="form-label">Código (matrícula o UID NFC)</label>
+                    <input type="text" name="creden_codigo" class="form-control"
+                           value="{{ credencial.creden_codigo }}" required>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Contraseña</label>
+                    <input type="text" name="creden_contrasenia" class="form-control"
+                           value="{{ credencial.creden_contrasenia }}" required>
+                    <!-- <div class="form-text">
+                        Nota: editar estos datos no modifica el registro del alumno.
+                    </div> -->
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Estado</label>
+                    <select name="creden_activo" class="form-control">
+                        <option value="1" {% if credencial.creden_activo == 1 %}selected{% endif %}>Activa</option>
+                        <option value="0" {% if credencial.creden_activo == 0 %}selected{% endif %}>Inactiva</option>
+                    </select>
+                </div>
+
+                <input type="submit" class="btn btn-success" value="Guardar cambios">
+                <a href="{% url 'alumnos' %}" class="btn btn-primary">Cancelar</a>
+            </form>
+        </div>
+    </div>
+{% endblock %}

@@ -1,0 +1,237 @@
+{% extends "base.html" %}
+
+{% block titulo %} Alumnos {% endblock %}
+
+{% block contenido %}
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <h1>Alumnos</h1>
+    <div class="card">
+        <div class="card-header">
+            <a
+                name=""
+                id=""
+                class="btn btn-success"
+                href="{% url 'registrar_alumno' %}"
+                role="button"
+            >
+                Registrar alumno
+            </a>
+            
+        </div>
+        <div class="card-body">
+            <h4 class="card-title">Alumnos</h4>
+            <div class="table-responsive">
+                <table class="table table-primary">
+                    <thead>
+                        <tr>
+                            <th scope="col">ID</th>
+                            <th scope="col">Nombre</th>
+                            <th scope="col">Carrera</th>
+                            <th scope="col">Matricula</th>
+                            <th scope="col">Horario actual</th>
+                            <th scope="col">Teléfono del tutor</th>
+                            <th scope="col">Estado</th>
+                            <th scope="col">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for alumno in alumnos %}
+                            <tr class="">
+                                <td scope="row">{{ alumno.alumno_id }}</td>
+                                <td> 
+                                    {% if alumno.alumno_foto %}
+                                        <img src="{{ alumno.alumno_foto.url }}" height="50" alt="Foto">
+                                    {% else %}
+                                        <img src="https://via.placeholder.com/50" height="50" alt="Sin foto">
+                                    {% endif %}
+
+                                    {{ alumno.alumno_nombre }} {{ alumno.alumno_a_paterno }} {{ alumno.alumno_a_materno }}</td>
+                                <td style="font-weight: bold;">{{ alumno.alumno_carrera.carrera_nombre }}</td>
+                                <td>{{ alumno.alumno_matricula }}</td>
+                                
+                                <td>
+                                    {% if alumno.alumno_horario %}
+                                        {{ alumno.alumno_horario.horario_nombre }}
+                                        <!-- <br><small class="text-muted">{{ alumno.alumno_horario.horario_carrera.carrera_nombre }}</small> -->
+                                    {% else %}
+                                        <span class="text-muted">— Sin asignar —</span>
+                                    {% endif %}
+                                </td>
+
+                                <td>{{ alumno.alumno_telefono }}</td>
+                                <td>
+                                    <!-- Color según estado del estudiante -->
+                                    {% if alumno.alumno_estado == 'Activo' %}
+                                        <span class="badge" style="background-color: rgb(4, 154, 12);">{{ alumno.get_alumno_estado_display|default:alumno.alumno_estado }}</span>
+                                    {% elif alumno.alumno_estado == 'Suspendido' %}
+                                        <span class="badge" style="background-color: rgb(154, 104, 4);">{{ alumno.get_alumno_estado_display|default:alumno.alumno_estado }}</span>
+                                    {% elif alumno.alumno_estado == 'Baja' %}
+                                        <span class="badge" style="background-color: rgb(154, 34, 4);">{{ alumno.get_alumno_estado_display|default:alumno.alumno_estado }}</span>
+                                    {% else %}
+                                        <span class="badge" style="background-color: rgb(74, 4, 154);">Ninguno</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <a class="btn btn-info" href="{% url 'editar_alumno' alumno.alumno_id %}" role="button">
+                                        Editar
+                                    </a>
+                                    |
+                                    <button type="button" class="btn btn-secondary btn-ver"
+                                            data-bs-toggle="modal"
+                                            data-bs-target="#modalVer{{ alumno.alumno_id }}">
+                                        Ver
+                                    </button>
+
+                                    {% if alumno.alumno_estado == 'Baja' %}
+                                        |
+                                        <button type="button" class="btn btn-danger btn-eliminar"
+                                                data-id="{{ alumno.alumno_id }}"
+                                                data-nombre="{{ alumno.alumno_nombre }} {{ alumno.alumno_a_paterno }} {{ alumno.alumno_a_materno }}"
+                                                data-url="{% url 'eliminar_alumno' alumno.alumno_id %}">
+                                            Borrar
+                                        </button>
+                                    {% endif %}
+                                </td>
+                            </tr>
+
+
+                            <!-- Modal Ver credencial del alumno {{ alumno.alumno_id }} -->
+                            <div class="modal fade" id="modalVer{{ alumno.alumno_id }}" tabindex="-1"
+                                aria-labelledby="modalVerLabel{{ alumno.alumno_id }}" aria-hidden="true">
+                                <div class="modal-dialog modal-dialog-centered modal-lg">
+                                    <div class="modal-content">
+                                        <div class="modal-header bg-primary text-white">
+                                            <h5 class="modal-title" id="modalVerLabel{{ alumno.alumno_id }}">
+                                                Credencial del estudiante
+                                            </h5>
+                                            <button type="button" class="btn-close btn-close-white"
+                                                    data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                                        </div>
+                                        <div class="modal-body">
+                                            <div class="row">
+                                                <div class="col-md-4 text-center">
+                                                    {% if alumno.alumno_foto %}
+                                                        <img src="{{ alumno.alumno_foto.url }}" class="img-fluid rounded mb-2"
+                                                            alt="Foto del alumno" style="max-height: 200px;">
+                                                    {% else %}
+                                                        <img src="https://via.placeholder.com/150" class="img-fluid rounded mb-2"
+                                                            alt="Sin foto">
+                                                    {% endif %}
+                                                </div>
+                                                <div class="col-md-8">
+                                                    <p><strong>Nombre completo:</strong><br>
+                                                    {{ alumno.alumno_nombre }} {{ alumno.alumno_a_paterno }} {{ alumno.alumno_a_materno }}</p>
+                                                    <p><strong>Carrera:</strong> {{ alumno.alumno_carrera.carrera_nombre }}</p>
+                                                    <p><strong>Horario actual:</strong>
+                                                        {% if alumno.alumno_horario %}
+                                                            {{ alumno.alumno_horario.horario_periodo }}
+                                                            ({{ alumno.alumno_horario.horario_carrera.carrera_nombre }})
+                                                        {% else %}
+                                                            Sin asignar
+                                                        {% endif %}
+                                                    </p>
+                                                    <p><strong>Fecha de ingreso:</strong>
+                                                        {{ alumno.alumno_ingreso|date:"d/m/Y"|default:"—" }}
+                                                    </p>
+                                                    <p><strong>Grupo:</strong> {{ alumno.alumno_grupo|default:"—" }}</p>
+                                                    <p><strong>CURP:</strong> {{ alumno.alumno_curp }}</p>
+                                                    <p><strong>No. Social:</strong> {{ alumno.alumno_no_social }}</p>
+                                                    <p><strong>Alergias:</strong> {{ alumno.alumno_alergia|default:"Ninguna" }}</p>
+                                                    <p><strong>Tipo de sangre:</strong>
+                                                        {% if alumno.alumno_tipo_sangre %}
+                                                            {{ alumno.alumno_tipo_sangre.tipo_sangre_nombre }}
+                                                        {% else %}
+                                                            —
+                                                        {% endif %}
+                                                    </p>
+                                                    <p><strong>Teléfono del tutor:</strong> {{ alumno.alumno_telefono }}</p>
+                                                    <p><strong>Estado de la credencial:</strong>
+                                                        {% if alumno.alumno_credencial %}
+                                                            {% if alumno.alumno_credencial.creden_activo == 1 %}
+                                                                <span class="badge bg-success">Activa</span>
+                                                            {% else %}
+                                                                <span class="badge bg-danger">Inactiva</span>
+                                                            {% endif %}
+                                                        {% else %}
+                                                            <span class="badge bg-secondary">Sin credencial</span>
+                                                        {% endif %}
+                                                    </p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="modal-footer">
+                                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+                                            {% if alumno.alumno_credencial %}
+                                                <a href="{% url 'editar_credencial' alumno.alumno_credencial.creden_id %}"
+                                                class="btn btn-warning">
+                                                    Editar credencial
+                                                </a>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de alerta de confirmación para la eleminiación de un alumno -->
+    <div class="modal fade" id="modalEliminar" tabindex="-1" aria-labelledby="modalEliminarLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header bg-danger text-white">
+                    <h5 class="modal-title" id="modalEliminarLabel">Confirmar eliminación</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body">
+                    <p>¿Deseas eliminar este alumno?</p>
+                    <p class="fw-bold" id="modalNombreAlumno"></p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <!-- Formulario que se envía por POST solo al confirmar -->
+                    <form id="formEliminar" method="POST" action="">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-danger">Confirmar</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bloque de Java Script -->
+    {% block extra_js %}
+        <script>
+            document.addEventListener('DOMContentLoaded', function () {
+                const modalElement = document.getElementById('modalEliminar');
+                const modal = new bootstrap.Modal(modalElement);
+                const formEliminar = document.getElementById('formEliminar');
+                const nombreAlumno = document.getElementById('modalNombreAlumno');
+
+                document.querySelectorAll('.btn-eliminar').forEach(function (btn) {
+                    btn.addEventListener('click', function () {
+                        // Coloca la URL de eliminar en el action del form
+                        formEliminar.action = this.dataset.url;
+                        // Muestra el nombre del alumno en el modal
+                        nombreAlumno.textContent = this.dataset.nombre;
+                        // Abre el modal
+                        modal.show();
+                    });
+                });
+            });
+        </script>
+    {% endblock %}
+    
+{% endblock %}

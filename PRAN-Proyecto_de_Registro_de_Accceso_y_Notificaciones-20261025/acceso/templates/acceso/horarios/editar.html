@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block titulo %} Editar horario {% endblock %}
+
+{% block contenido %}
+    <div class="card">
+        <div class="card-header">
+            Editar horario ·
+            <strong>{{ horario.horario_nombre }}</strong>
+            ({{ horario.horario_carrera.carrera_nombre }} — Grupo {{ horario.horario_grupo }} — Periodo {{ horario.horario_periodo }})
+        </div>
+        <div class="card-body">
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }} alert-dismissible fade show">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+
+            {% if formulario.non_field_errors %}
+                <div class="alert alert-danger">
+                    {{ formulario.non_field_errors }}
+                </div>
+            {% endif %}
+
+            <form method="POST">
+                {% csrf_token %}
+
+                <!-- Identificación -->
+                <h5 class="mb-3">Identificación</h5>
+
+                <div class="mb-3">
+                    <label class="form-label">{{ formulario.horario_nombre.label }}</label>
+                    {{ formulario.horario_nombre }}
+                    <div class="form-text">{{ formulario.horario_nombre.errors }}</div>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-md-4">
+                        <label class="form-label">{{ formulario.horario_carrera.label }}</label>
+                        {{ formulario.horario_carrera }}
+                        <div class="form-text">{{ formulario.horario_carrera.errors }}</div>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">{{ formulario.horario_grupo.label }}</label>
+                        {{ formulario.horario_grupo }}
+                        <div class="form-text">{{ formulario.horario_grupo.errors }}</div>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">{{ formulario.horario_periodo.label }}</label>
+                        {{ formulario.horario_periodo }}
+                        <div class="form-text">{{ formulario.horario_periodo.errors }}</div>
+                    </div>
+                </div>
+
+                <!-- Reglas de asistencia -->
+                <h5 class="mb-3">Reglas de asistencia</h5>
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label">{{ formulario.horario_tolerancia.label }}</label>
+                        {{ formulario.horario_tolerancia }}
+                        <div class="form-text">{{ formulario.horario_tolerancia.errors }}</div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">{{ formulario.horario_retardo.label }}</label>
+                        {{ formulario.horario_retardo }}
+                        <div class="form-text">{{ formulario.horario_retardo.errors }}</div>
+                    </div>
+                </div>
+
+                <!-- Horas por día -->
+                <h5 class="mb-3">Horas por día</h5>
+                <div class="row">
+                    {% for dia, campo_en, campo_sa in dias %}
+                        <div class="col-md-6 mb-3">
+                            <div class="card">
+                                <div class="card-header">{{ dia }}</div>
+                                <div class="card-body">
+                                    <div class="row">
+                                        <div class="col-6">
+                                            <label class="form-label small">Entrada</label>
+                                            {{ campo_en }}
+                                            <div class="form-text">{{ campo_en.errors }}</div>
+                                        </div>
+                                        <div class="col-6">
+                                            <label class="form-label small">Salida</label>
+                                            {{ campo_sa }}
+                                            <div class="form-text">{{ campo_sa.errors }}</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+
+                <input type="submit" class="btn btn-success" value="Guardar">
+                <a href="{% url 'horarios_por_carrera' horario.horario_carrera_id %}"
+                   class="btn btn-primary">Cancelar</a>
+            </form>
+        </div>
+    </div>
+{% endblock %}

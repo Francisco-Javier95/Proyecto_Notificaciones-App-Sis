@@ -1,0 +1,405 @@
+{% load static %}
+<!doctype html>
+<html lang="es" data-bs-theme="light">
+<head>
+    <title>{% block titulo %} {% endblock %}</title>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+          rel="stylesheet"
+          integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB"
+          crossorigin="anonymous" />
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+    <style>
+        /* ─── Layout general ─── */
+        body { overflow-x: hidden; }
+        #main-wrap {
+            transition: padding-right .25s ease;
+            padding-right: 360px;    /* ancho de la barra lateral */
+        }
+        #main-wrap.sidebar-collapsed { padding-right: 0; }
+
+        /* ─── Barra lateral ─── */
+        #sidebar-notif {
+            position: fixed;
+            top: 0; right: 0;
+            width: 360px; height: 100vh;
+            background: #f8f9fa;
+            border-left: 1px solid #dee2e6;
+            display: flex; flex-direction: column;
+            transition: transform .25s ease;
+            z-index: 1040;
+            box-shadow: -2px 0 8px rgba(0,0,0,.05);
+        }
+        #sidebar-notif.collapsed { transform: translateX(100%); }
+
+        .sidebar-header {
+            padding: .75rem 1rem;
+            border-bottom: 1px solid #dee2e6;
+            display: flex; justify-content: space-between; align-items: center;
+            background: #fff;
+        }
+        .sidebar-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: .5rem;
+        }
+        .sidebar-list .notif-item {
+            background: #fff;
+            border: 1px solid #e5e7eb;
+            border-radius: .5rem;
+            padding: .5rem .75rem;
+            margin-bottom: .5rem;
+            font-size: .85rem;
+            position: relative;
+        }
+        .notif-item .btn-cerrar-notif {
+            position: absolute; top: .25rem; right: .25rem;
+            border: none; background: transparent;
+            color: #9ca3af; font-size: 1rem; line-height: 1;
+        }
+        .notif-item .btn-cerrar-notif:hover { color: #dc3545; }
+        .notif-item .notif-titulo { font-weight: 600; }
+        .notif-item .notif-hora { color: #6b7280; font-size: .75rem; }
+        .notif-item.tipo-permitido { border-left: 4px solid #198754; }
+        .notif-item.tipo-retardo   { border-left: 4px solid #ffc107; }
+        .notif-item.tipo-denegado  { border-left: 4px solid #dc3545; }
+
+        .sidebar-footer {
+            padding: .75rem;
+            border-top: 1px solid #dee2e6;
+            background: #fff;
+        }
+
+        .sidebar-toggle {
+            position: fixed;
+            top: 1rem; right: 1rem;
+            z-index: 1050;
+            display: none;
+        }
+        .sidebar-toggle.visible { display: inline-block; }
+    </style>
+</head>
+
+<body>
+    <header>
+        <nav class="navbar navbar-expand navbar-light bg-light">
+            <div class="nav navbar-nav">
+                <a class="nav-item nav-link active" href="{% url 'inicio' %}" aria-current="page">
+                    Inicio
+                </a>
+                <a class="nav-item nav-link active" href="{% url 'alumnos' %}" aria-current="page">
+                    Alumnos
+                </a>
+                <a class="nav-item nav-link active" href="{% url 'usuarios' %}" aria-current="page">
+                    Usuarios
+                </a>
+                <a class="nav-item nav-link active" href="{% url 'carreras' %}">
+                    Carreras
+                </a>
+                <a class="nav-item nav-link active" href="{% url 'registros' %}">
+                    Registros
+                </a>
+                <a class="nav-item nav-link active" href="{% url 'notificaciones' %}">
+                    Notificaciones
+                </a>
+            </div>
+        </nav>
+    </header>
+
+    <div id="main-wrap">
+        <main>
+            <div class="container-fluid py-3">
+                {% block contenido %} {% endblock %}
+            </div>
+        </main>
+    </div>
+
+    <!-- Botón flotante para abrir la barra cuando está oculta -->
+    <button id="btnAbrirSidebar" class="btn btn-primary sidebar-toggle" title="Mostrar notificaciones">
+        <i class="bi bi-bell-fill"></i>
+        <span id="badgeContadorSidebar" class="badge bg-danger ms-1 d-none">0</span>
+    </button>
+
+    <!-- ─── Barra lateral de notificaciones ─── -->
+    <aside id="sidebar-notif">
+        <div class="sidebar-header">
+            <h6 class="mb-0">
+                <i class="bi bi-bell-fill text-primary"></i> Notificaciones
+            </h6>
+            <div class="d-flex gap-1">
+                <button id="btnLimpiarNotifs" class="btn btn-sm btn-outline-danger"
+                        title="Borrar todas las notificaciones">
+                    <i class="bi bi-trash"></i>
+                </button>
+                <button id="btnOcultarSidebar" class="btn btn-sm btn-outline-secondary"
+                        title="Ocultar barra lateral">
+                    <i class="bi bi-chevron-right"></i>
+                </button>
+            </div>
+        </div>
+
+        <div class="sidebar-list" id="listaNotifs">
+            <p class="text-muted small text-center my-3" id="sinNotifs">
+                Aún no hay notificaciones en esta sesión.
+            </p>
+        </div>
+
+        <div class="sidebar-footer">
+            <label for="codigoInput" class="form-label small mb-1">
+                <i class="bi bi-upc-scan"></i> Código de credencial
+            </label>
+            <div class="input-group">
+                <input type="text" id="codigoInput" class="form-control"
+                       placeholder="Ej. 20252DSM022" autofocus autocomplete="off">
+                <button class="btn btn-primary" id="btnEnviarCodigo">
+                    <i class="bi bi-send-fill"></i>
+                </button>
+            </div>
+            <small class="text-muted">Presiona Enter o acerca la tarjeta al lector</small>
+        </div>
+    </aside>
+
+    <!-- ─── Modal de resultado de acceso ─── -->
+    <div class="modal fade" id="modalAcceso" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header" id="modalHeader">
+                    <h5 class="modal-title" id="modalTitulo">Acceso</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body text-center">
+                    <img id="modalFoto" src="" alt="Foto" class="mb-3 rounded"
+                         style="height: 120px; display: none;">
+                    <ul class="list-unstyled mb-0" id="modalMensaje"></ul>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
+            integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI"
+            crossorigin="anonymous"></script>
+
+    <script>
+    (function () {
+        'use strict';
+
+        // ────────── Referencias del DOM ──────────
+        const mainWrap      = document.getElementById('main-wrap');
+        const sidebar       = document.getElementById('sidebar-notif');
+        const listaNotifs   = document.getElementById('listaNotifs');
+        const sinNotifs     = document.getElementById('sinNotifs');
+        const btnOcultar    = document.getElementById('btnOcultarSidebar');
+        const btnAbrir      = document.getElementById('btnAbrirSidebar');
+        const btnLimpiar    = document.getElementById('btnLimpiarNotifs');
+        const badgeContador = document.getElementById('badgeContadorSidebar');
+        const inputCodigo   = document.getElementById('codigoInput');
+        const btnEnviar     = document.getElementById('btnEnviarCodigo');
+
+        // Modal
+        const modalEl   = document.getElementById('modalAcceso');
+        const modal     = new bootstrap.Modal(modalEl);
+        const modalHead = document.getElementById('modalHeader');
+        const modalTit  = document.getElementById('modalTitulo');
+        const modalFoto = document.getElementById('modalFoto');
+        const modalMsg  = document.getElementById('modalMensaje');
+
+        // ────────── Estado de la sesión (en memoria) ──────────
+        // Cada item: { tipo, titulo, detalle, hora, alumno_foto }
+        const notificacionesSesion = [];
+
+        // ────────── Colores por tipo de acceso ──────────
+        const ESTILOS_MODAL = {
+            'Permitido': 'bg-success text-white',
+            'Retardo':   'bg-warning text-dark',
+            'Denegado':  'bg-danger text-white',
+        };
+        const CLASE_ITEM = {
+            'Permitido': 'tipo-permitido',
+            'Retardo':   'tipo-retardo',
+            'Denegado':  'tipo-denegado',
+        };
+
+        // ────────── Renderizado de la lista lateral ──────────
+        function renderLista() {
+            if (notificacionesSesion.length === 0) {
+                sinNotifs.style.display = 'block';
+                listaNotifs.querySelectorAll('.notif-item').forEach(el => el.remove());
+                badgeContador.classList.add('d-none');
+                return;
+            }
+            sinNotifs.style.display = 'none';
+            // Limpiar items previos
+            listaNotifs.querySelectorAll('.notif-item').forEach(el => el.remove());
+
+            // Insertar en orden inverso (la más nueva arriba)
+            [...notificacionesSesion].reverse().forEach((n, idxRev) => {
+                const idxReal = notificacionesSesion.length - 1 - idxRev;
+                const div = document.createElement('div');
+                div.className = 'notif-item ' + (CLASE_ITEM[n.tipo] || '');
+                div.innerHTML = `
+                    <button class="btn-cerrar-notif" data-idx="${idxReal}" title="Quitar">
+                        &times;
+                    </button>
+                    <div class="notif-titulo">${n.titulo}</div>
+                    <div>${n.detalle}</div>
+                    <div class="notif-hora">${n.hora}</div>
+                `;
+                listaNotifs.appendChild(div);
+            });
+
+            // Badge con el total (solo si la barra está oculta)
+            if (sidebar.classList.contains('collapsed')) {
+                badgeContador.textContent = notificacionesSesion.length;
+                badgeContador.classList.remove('d-none');
+            } else {
+                badgeContador.classList.add('d-none');
+            }
+        }
+
+        // Quitar una notificación individual
+        listaNotifs.addEventListener('click', function (e) {
+            const btn = e.target.closest('.btn-cerrar-notif');
+            if (!btn) return;
+            const idx = parseInt(btn.dataset.idx, 10);
+            notificacionesSesion.splice(idx, 1);
+            renderLista();
+        });
+
+        // ────────── Mostrar modal de resultado ──────────
+        function mostrarModal(data) {
+            const estilo = ESTILOS_MODAL[data.acceso] || 'bg-secondary text-white';
+            modalHead.className = 'modal-header ' + estilo;
+            modalTit.textContent = 'Acceso ' + data.acceso;
+
+            if (data.alumno_foto) {
+                modalFoto.src = data.alumno_foto;
+                modalFoto.style.display = 'inline-block';
+            } else {
+                modalFoto.style.display = 'none';
+                modalFoto.src = '';
+            }
+
+            modalMsg.innerHTML = '';
+            (data.mensaje || []).forEach((linea, i) => {
+                const li = document.createElement('li');
+                li.className = i === 1 ? 'fs-5 fw-bold my-2' : '';
+                li.textContent = linea;
+                modalMsg.appendChild(li);
+            });
+
+            modal.show();
+        }
+
+        // ────────── Lógica de envío del código ──────────
+        function enviarCodigo(codigo) {
+            codigo = (codigo || '').trim();
+            if (!codigo) return;
+
+            btnEnviar.disabled = true;
+
+            fetch('/api/nfc/', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ codigo: codigo }),
+            })
+            .then(r => r.json())
+            .then(data => {
+                if (data.ok) {
+                    mostrarModal(data);
+
+                    // Agregar a la lista lateral
+                    const ahora = new Date();
+                    const hora = ahora.toLocaleTimeString('es-MX', {
+                        hour: '2-digit', minute: '2-digit',
+                    });
+                    notificacionesSesion.push({
+                        tipo: data.acceso,
+                        titulo: 'Acceso ' + data.acceso,
+                        detalle: (data.alumno_nombre || 'Desconocido')
+                                 + ' — ' + (data.movimiento || ''),
+                        hora: hora,
+                    });
+                    renderLista();
+                } else {
+                    mostrarModal({
+                        acceso: 'Denegado',
+                        mensaje: [
+                            'Acceso Denegado',
+                            'Entrada denegada',
+                            data.error || 'Error desconocido',
+                        ],
+                        alumno_foto: null,
+                    });
+                }
+                inputCodigo.value = '';
+                inputCodigo.focus();
+            })
+            .catch(err => {
+                console.error(err);
+                mostrarModal({
+                    acceso: 'Denegado',
+                    mensaje: ['Acceso Denegado', 'Entrada denegada', 'Error de red'],
+                    alumno_foto: null,
+                });
+            })
+            .finally(() => {
+                btnEnviar.disabled = false;
+            });
+        }
+
+        // ────────── Eventos ──────────
+        btnEnviar.addEventListener('click', () => enviarCodigo(inputCodigo.value));
+
+        inputCodigo.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                enviarCodigo(inputCodigo.value);
+            }
+        });
+
+        // Ocultar sidebar
+        btnOcultar.addEventListener('click', function () {
+            sidebar.classList.add('collapsed');
+            mainWrap.classList.add('sidebar-collapsed');
+            btnAbrir.classList.add('visible');
+            // Mostrar badge con el contador
+            if (notificacionesSesion.length > 0) {
+                badgeContador.textContent = notificacionesSesion.length;
+                badgeContador.classList.remove('d-none');
+            }
+        });
+
+        // Mostrar sidebar
+        btnAbrir.addEventListener('click', function () {
+            sidebar.classList.remove('collapsed');
+            mainWrap.classList.remove('sidebar-collapsed');
+            btnAbrir.classList.remove('visible');
+            badgeContador.classList.add('d-none');
+            inputCodigo.focus();
+        });
+
+        // Borrar todas las notificaciones
+        btnLimpiar.addEventListener('click', function () {
+            if (notificacionesSesion.length === 0) return;
+            if (!confirm('¿Borrar todas las notificaciones de esta sesión?')) return;
+            notificacionesSesion.length = 0;
+            renderLista();
+        });
+
+        // Enfocar el input al cargar (para el lector HID)
+        inputCodigo.focus();
+
+        // Exponer para depuración
+        window.__notifSidebar = { notificacionesSesion, renderLista };
+    })();
+    </script>
+</body>
+</html>

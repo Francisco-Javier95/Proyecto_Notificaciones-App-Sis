@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+
+{% block titulo %}Usuarios{% endblock %}
+
+{% block contenido %}
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <h1>Usuarios</h1>
+    <div class="card">
+        <div class="card-header">
+            <a
+                name=""
+                id=""
+                class="btn btn-success"
+                href="{% url 'registrar_usuario' %}"
+                role="button"
+            >
+                Registrar alumno
+            </a>
+            
+        </div>
+        <div class="card-body">
+            <h4 class="card-title">Usuarios</h4>
+            <div class="table-responsive">
+                <table class="table table-primary">
+                    <thead>
+                        <tr>
+                            <th scope="col">Nombre</th>
+                            <th scope="col">Correo</th>
+                            <th scope="col">Contraseña</th>
+                            <th scope="col">Privilegio</th>
+                            <th scope="col">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+
+                        {% for usuario in usuarios %}
+                            <tr>
+                                <td> 
+                                    {{ usuario.usuario_nombre }} {{ usuario.usuario_a_paterno }} {{ usuario.usuario_a_materno }}</td>
+                                <td>{{ usuario.usuario_correo }}</td>
+                                <td style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 200px">{{ usuario.usuario_contrasenia }}</td>
+                                <td>
+                                    <!-- Color según privilegio_nivel -->
+                                    {% if usuario.usuario_privilegio.privielgio_nivel == 1 %}
+                                        <span  class="badge bg-danger">{{ usuario.usuario_privilegio.privilegio_nombre }}</span>
+                                    {% elif usuario.usuario_privilegio.privilegio_nivel == 2 %}
+                                        <span class="badge bg-warning text-dark">{{ usuario.usuario_privilegio.privilegio_nombre }}</span>
+                                    {% elif usuario.usuario_privilegio.privilegio_nivel == 3 %}
+                                        <span class="badge bg-info text-dark">{{ usuario.usuario_privilegio.privilegio_nombre }}</span>
+                                    {% elif usuario.usuario_privilegio.privilegio_nivel == 4 %}
+                                        <span class="badge bg-success">{{ usuario.usuario_privilegio.privilegio_nombre }}</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary">{{ usuario.usuario_privilegio.privilegio_nombre }}</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <!-- Editar: permitido excepto para super Administrador (nivel 1) -->
+                                    {% if usuario.usuario_privilegio.privilegio_nivel != 1 %}
+                                        <a class="btn btn-info" href="{% url 'editar_usuario' usuario.usuario_id %}">
+                                            Editar
+                                        </a>
+                                    {% endif %}
+
+                                    <!-- Borrar: NO se mostrara para usuarios con el nivel 1 (Super Administrador) ni para los usuarios de nivel 4 (Estudiante) -->
+                                    {% if usuario.usuario_privilegio.privilegio_nivel != 1 and usuario.usuario_privilegio.privilegio_nivel != 4 %}
+                                        |
+                                        <button type="button" class="btn btn-danger btn-eliminar" data-id="{{ usuario.usuario_id }}" data-nombre="{{ usuario.usuario_nombre }} {{ usuario.usuario_a_paterno }} {{ usuario.usuario_a_materno }}" data-url="{% url 'eliminar_usuario' usuario.usuario_id %}">
+                                            Borrar
+                                        </button>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de alerta de confirmación para la eleminiación de un alumno -->
+    <div class="modal fade" id="modalEliminar" tabindex="-1" aria-labelledby="modalEliminarLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header bg-danger text-white">
+                    <h5 class="modal-title" id="modalEliminarLabel">Confirmar eliminación</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body">
+                    <p>¿Deseas eliminar este usuario?</p>
+                    <p class="fw-bold" id="modalNombreUsuario"></p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <!-- Formulario que se envía por POST solo al confirmar -->
+                    <form id="formEliminar" method="POST" action="">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-danger">Confirmar</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bloque de Java Script -->
+    {% block extra_js %}
+        <script>
+            document.addEventListener('DOMContentLoaded', function () {
+                const modalElement = document.getElementById('modalEliminar');
+                const modal = new bootstrap.Modal(modalElement);
+                const formEliminar = document.getElementById('formEliminar');
+                const nombreUsuario = document.getElementById('modalNombreUsuario');
+
+                document.querySelectorAll('.btn-eliminar').forEach(function (btn) {
+                    btn.addEventListener('click', function () {
+                        // Coloca la URL de eliminar en el action del form
+                        formEliminar.action = this.dataset.url;
+                        // Muestra el nombre del usuario en el modal
+                        nombreUsuario.textContent = this.dataset.nombre;
+                        // Abre el modal
+                        modal.show();
+                    });
+                });
+            });
+        </script>
+    {% endblock %}
+
+{% endblock %}

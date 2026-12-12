@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% block titulo %} Horarios - {{ carrera.carrera_nombre }} {% endblock %}
+
+{% block contenido %}
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1>Horarios · {{ carrera.carrera_nombre }}</h1>
+        <a href="{% url 'carreras' %}" class="btn btn-secondary">← Volver</a>
+    </div>
+
+    <!-- Tabs de grupos -->
+    {% if grupos %}
+        <ul class="nav nav-tabs mb-3">
+            {% for letra, hs in grupos.items %}
+                <li class="nav-item">
+                    <a class="nav-link {% if letra == grupo_seleccionado %}active{% endif %}"
+                       href="?grupo={{ letra }}">
+                        Grupo {{ letra }} ({{ hs|length }})
+                    </a>
+                </li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+
+    {% if page_obj.object_list %}
+        <div class="row row-cols-1 row-cols-lg-2 g-3">
+            {% for horario in page_obj %}
+                <div class="col">
+                    <div class="card shadow-sm">
+                        <div class="card-header bg-secondary text-white d-flex justify-content-between align-items-center">
+                            <span>
+                                <strong>{{ horario.horario_nombre }}</strong>
+                                <br>
+                                <small>
+                                    Grupo {{ horario.horario_grupo }} ·
+                                    Periodo {{ horario.horario_periodo }}
+                                </small>
+                            </span>
+                            <a href="{% url 'editar_horario' horario.horario_id %}"
+                               class="btn btn-sm btn-light">
+                                Editar
+                            </a>
+                        </div>
+                        <div class="card-body p-2">
+                            <table class="table table-sm table-bordered mb-0 text-center"
+                                   style="font-size: .85rem;">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th style="width: 90px;">Hora</th>
+                                        <th>Lunes</th>
+                                        <th>Martes</th>
+                                        <th>Miércoles</th>
+                                        <th>Jueves</th>
+                                        <th>Viernes</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td class="fw-bold">Entrada</td>
+                                        <td>{{ horario.horario_en_horario_l|time:"H:i"|default:"—" }}</td>
+                                        <td>{{ horario.horario_en_horario_m|time:"H:i"|default:"—" }}</td>
+                                        <td>{{ horario.horario_en_horario_mi|time:"H:i"|default:"—" }}</td>
+                                        <td>{{ horario.horario_en_horario_j|time:"H:i"|default:"—" }}</td>
+                                        <td>{{ horario.horario_en_horario_v|time:"H:i"|default:"—" }}</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="fw-bold">Salida</td>
+                                        <td>{{ horario.horario_sa_horario_l|time:"H:i"|default:"—" }}</td>
+                                        <td>{{ horario.horario_sa_horario_m|time:"H:i"|default:"—" }}</td>
+                                        <td>{{ horario.horario_sa_horario_mi|time:"H:i"|default:"—" }}</td>
+                                        <td>{{ horario.horario_sa_horario_j|time:"H:i"|default:"—" }}</td>
+                                        <td>{{ horario.horario_sa_horario_v|time:"H:i"|default:"—" }}</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                            <div class="mt-2 d-flex justify-content-between small text-muted">
+                                <span>Tolerancia: {{ horario.horario_tolerancia }} min</span>
+                                <span>Retardo: {{ horario.horario_retardo }} min</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+
+        <!-- Paginación dentro del grupo -->
+        {% if page_obj.paginator.num_pages > 1 %}
+            <nav class="mt-3">
+                <ul class="pagination justify-content-center">
+                    {% if page_obj.has_previous %}
+                        <li class="page-item">
+                            <a class="page-link"
+                               href="?grupo={{ grupo_seleccionado }}&page={{ page_obj.previous_page_number }}">
+                                «
+                            </a>
+                        </li>
+                    {% endif %}
+                    <li class="page-item disabled">
+                        <span class="page-link">
+                            Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}
+                        </span>
+                    </li>
+                    {% if page_obj.has_next %}
+                        <li class="page-item">
+                            <a class="page-link"
+                               href="?grupo={{ grupo_seleccionado }}&page={{ page_obj.next_page_number }}">
+                                »
+                            </a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </nav>
+        {% endif %}
+    {% else %}
+        <div class="alert alert-info">
+            Esta carrera aún no tiene horarios generados
+            {% if grupo_seleccionado %}en el grupo {{ grupo_seleccionado }}{% endif %}.
+        </div>
+    {% endif %}
+{% endblock %}

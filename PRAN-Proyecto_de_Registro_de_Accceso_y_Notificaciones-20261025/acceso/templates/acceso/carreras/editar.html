@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block titulo %} Editar carrera {% endblock %}
+{% block contenido %}
+    <div class="card">
+        <div class="card-header">Editar carrera</div>
+        <div class="card-body">
+            <form method="POST">
+                {% csrf_token %}
+                {% for campo in formulario %}
+                    <div class="mb-3">
+                        <label class="form-label">{{ campo.label }}</label>
+                        {{ campo }}
+                        {% if campo.help_text %}
+                            <div class="form-text">{{ campo.help_text }}</div>
+                        {% endif %}
+                        <div class="text-danger small">{{ campo.errors }}</div>
+                    </div>
+                {% endfor %}
+                <input type="submit" class="btn btn-success" value="Guardar cambios">
+                <a href="{% url 'carreras' %}" class="btn btn-primary">Cancelar</a>
+            </form>
+        </div>
+    </div>
+{% endblock %}

@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+
+{% block titulo %} Editar alumno {% endblock %}
+
+{% block contenido %} 
+    <div class="card">
+        <div class="card-header">Editar alumno</div>
+        <div class="card-body">
+            <h4 class="card-title">Datos del estudiante</h4>
+            <form enctype="multipart/form-data" method="POST">
+                {% include 'acceso/form.html' %}
+                <input name="" id="" class="btn btn-success" type="submit" value="Editar"/>
+                <a name="" id="" class="btn btn-primary" href="{% url 'alumnos' %}" role="button">Cancelar</a>
+            </form>
+            
+        </div>
+    </div>
+{% endblock %}

@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block titulo %} Registros de acceso {% endblock %}
+
+{% block contenido %}
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1>Registros de acceso</h1>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-striped table-hover align-middle">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Alumno</th>
+                    <th>Código NFC</th>
+                    <th>Teléfono tutor</th>
+                    <th>Fecha</th>
+                    <th>Entrada</th>
+                    <th>Salida</th>
+                    <th>Acceso</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for r in registros %}
+                    <tr>
+                        <td>{{ r.registro_id }}</td>
+                        <td>
+                            {% if r.registro_alumno %}
+                                <div class="d-flex align-items-center gap-2">
+                                    {% if r.registro_alumno.alumno_foto %}
+                                        <img src="{{ r.registro_alumno.alumno_foto.url }}"
+                                             height="32" width="32"
+                                             class="rounded-circle" alt="Foto">
+                                    {% endif %}
+                                    <span>
+                                        {{ r.registro_alumno.alumno_nombre }}
+                                        {{ r.registro_alumno.alumno_a_paterno }}
+                                    </span>
+                                </div>
+                            {% else %}
+                                <em class="text-muted">Código no registrado</em>
+                            {% endif %}
+                        </td>
+                        <td><code>{{ r.registro_codigo|default:"—" }}</code></td>
+                        <td>{{ r.registro_telefono|default:"—" }}</td>
+                        <td>{{ r.registro_fecha|date:"d/m/Y" }}</td>
+                        <td>{{ r.registro_hora_entrada|time:"H:i"|default:"—" }}</td>
+                        <td>{{ r.registro_hora_salida|time:"H:i"|default:"—" }}</td>
+                        <td>
+                            {% if r.registro_acceso == 'Permitido' %}
+                                <span class="badge bg-success">Permitido</span>
+                            {% elif r.registro_acceso == 'Retardo' %}
+                                <span class="badge bg-warning text-dark">Retardo</span>
+                            {% elif r.registro_acceso == 'Denegado' %}
+                                <span class="badge bg-danger">Denegado</span>
+                            {% else %}
+                                <span class="badge bg-secondary">{{ r.registro_acceso }}</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="8" class="text-center text-muted py-4">
+                            No hay registros de acceso todavía.
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endblock %}
